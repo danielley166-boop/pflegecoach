@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PflegeCoach">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b2529" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>PflegeCoach</title>
+<style>
+:root{--bg:#f4f7f8;--card:#fff;--tx:#1d2b32;--mut:#64767f;--pri:#0f8b8d;--pri2:#0b6e70;--ok:#2e9e5b;--bad:#d6453d;--warn:#e0a21b;--bd:#dde5e8}
+@media (prefers-color-scheme:dark){:root{--bg:#12191c;--card:#1b2529;--tx:#e6eef0;--mut:#8ea0a8;--pri:#2bb5b8;--pri2:#47c9cc;--bd:#2c393e}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
+nav{width:220px;background:var(--card);border-right:1px solid var(--bd);padding:16px 10px;position:sticky;top:0;height:100vh;flex-shrink:0}
+nav h1{font-size:18px;margin:0 8px 18px;color:var(--pri)}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer;margin-bottom:2px}
+nav button:hover{background:var(--bg)}nav button.on{background:var(--pri);color:#fff}
+main{flex:1;padding:28px;max-width:980px}
+h2{margin:0 0 18px;font-size:22px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat b{display:block;font-size:26px;color:var(--pri)}.stat span,.mut{color:var(--mut);font-size:13px}
+.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--pri)}
+button.b,a.b{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.b:hover{background:var(--pri2)}button.b.g{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+button.b.ok{background:var(--ok)}button.b.no{background:var(--bad)}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}#fb{margin-bottom:16px}
+.flash{min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;cursor:pointer;padding:24px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--pri)}.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.tag{display:inline-block;font-size:12px;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:1px 9px;color:var(--mut)}
+.x{background:none;border:0;color:var(--bad);cursor:pointer;font-size:16px}
+.res{background:var(--bg);border-radius:8px;padding:10px 14px;margin-top:10px;font-weight:600}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:8px;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.3)}.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:19}.ov .card{max-width:380px;margin:0}@media print{nav,.noprint{display:none}main{max-width:none}}
+html{-webkit-text-size-adjust:100%}
+button,.opt,.flash{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+nav .short{display:none}
+.ihint{border-color:var(--pri)}.ihint p{margin:6px 0 0}
+@media (max-width:700px){
+ body{display:block;padding-top:env(safe-area-inset-top)}
+ nav{width:auto;height:auto;position:static;border-right:0;border-bottom:1px solid var(--bd);padding:12px 16px 10px}
+ nav h1{margin:0;font-size:17px}nav .rolle{margin:0!important}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:3px max(2px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(2px,env(safe-area-inset-left))}
+ nav .tabs button{flex:1;min-width:0;width:auto;margin:0;padding:4px 0;text-align:center;font-size:10px;line-height:1.3;color:var(--mut);border-radius:6px;min-height:50px}
+ nav .tabs button:hover{background:none}
+ nav .tabs button.on{background:none;color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(--pri)}
+ nav .tabs .ic{display:block;font-size:19px;line-height:1.35}
+ nav .tabs .long{display:none}nav .tabs .short{display:block;overflow:hidden;white-space:nowrap}
+ main{padding:18px 14px calc(90px + env(safe-area-inset-bottom));max-width:none}
+ h2{font-size:21px}
+ .grid{grid-template-columns:1fr;gap:0}
+ input,select,textarea{font-size:16px;min-height:44px}
+ button.b,a.b{min-height:44px}
+ .opt{min-height:48px;font-size:16px}
+ .x{min-width:40px;min-height:44px;font-size:18px}
+ .card{padding:15px;overflow-wrap:break-word}
+ table{font-size:13px}td,th{padding:7px 4px;overflow-wrap:break-word}
+ table.log,table.log tbody{display:block;font-size:14px}
+ table.log tr{display:grid;grid-template-columns:auto auto 1fr auto;column-gap:12px;align-items:center;border-bottom:1px solid var(--bd);padding:4px 0}
+ table.log tr:first-child{display:none}
+ table.log td{border:0;padding:2px 0;min-width:0}
+ table.log td:nth-child(1){grid-area:1/1;font-weight:600}table.log td:nth-child(2){grid-area:1/2;color:var(--mut)}
+ table.log td:nth-child(3){grid-area:1/3;color:var(--mut)}table.log td:nth-child(3)::after{content:" Std."}
+ table.log td:nth-child(4){grid-area:2/1/3/5;overflow-wrap:anywhere}table.log td:nth-child(5){grid-area:1/4}
+ table.log td[colspan]{grid-area:1/1/2/5;font-weight:400}table.log td[colspan]::after{content:none}
+ .row>*{min-width:130px}
+ .toast{bottom:calc(86px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;text-align:center}
+ .ov{padding:20px}
+}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+/* ---------- Inhalte ---------- */
+const TOPICS=["Pflegegrundlagen","Grundpflege & Prophylaxe","Anatomie & Medizin","Hygiene","Recht & Organisation","Notfall & Medikamente","Beruf & Rolle"];
+/* Niveau: 1 = Pflegehelfer, 2 = Pflegefachassistenz, 3 = Pflegefachkraft (jede Stufe enthält die darunter) */
+const ROLES={
+ helfer:{n:"Pflegehelfer/in",lv:1,p:850,t:700,
+  d:"Kranken-/Altenpflegehelfer bzw. Pflegefachhelfer – landesrechtlich geregelt, meist 1 Jahr. Voreinstellung: 700 Std. Unterricht, 850 Std. Praxis (häufiger Mindestwert, je nach Bundesland abweichend).",
+  e:["Stationäre Langzeitpflege","Ambulanter Pflegedienst","Krankenhaus – Station","Fach Grundpflege","Fach Hygiene","Fach Kommunikation"]},
+ assistenz:{n:"Pflegefachassistenz",lv:2,p:1280,t:1050,
+  d:"Bundeseinheitliche Ausbildung, 18 Monate Vollzeit (PflFAssG, grundsätzlich ab 1.1.2027). Voreinstellung: die Mindestwerte der Pflegefachassistenz-Ausbildungs- und Prüfungsverordnung vom 2.6.2026 – 1050 Std. Unterricht, 1280 Std. Praxis. Bitte mit deinem Ausbildungsvertrag abgleichen.",
+  e:["Krankenhaus – Station","Stationäre Langzeitpflege","Ambulanter Pflegedienst","Fach Pflegerische Maßnahmen","Fach Hygiene","Fach Kommunikation"]},
+ fach:{n:"Pflegefachkraft (Pflegefachfrau/-mann)",lv:3,p:2500,t:2100,
+  d:"Generalistische Ausbildung nach Pflegeberufegesetz, 3 Jahre: 2100 Std. Unterricht, 2500 Std. Praxis, Abschluss Pflegefachfrau/Pflegefachmann.",
+  e:["Orientierungseinsatz","Krankenhaus – Station","Stationäre Langzeitpflege","Ambulanter Pflegedienst","Pädiatrie","Psychiatrie","Vertiefungseinsatz","Fach Pflegeprozess","Fach Hygiene"]}
+};
+const CARDS=[
+["Pflegegrundlagen","Nenne die 6 Schritte des Pflegeprozesses (Fiechter & Meier).","1 Informationssammlung · 2 Probleme & Ressourcen erkennen · 3 Pflegeziele festlegen · 4 Maßnahmen planen · 5 Durchführen · 6 Evaluieren"],
+["Pflegegrundlagen","Was bedeutet SIS?","Strukturierte Informationssammlung – Grundlage der entbürokratisierten Pflegedokumentation (mit Themenfeldern und Risikomatrix)."],
+["Pflegegrundlagen","Dekubitus Grad 1","Nicht wegdrückbare Rötung bei intakter Haut."],
+["Pflegegrundlagen","Dekubitus Grad 2","Teilverlust der Haut (Epidermis/Dermis), z. B. Blase oder flaches offenes Ulkus."],
+["Pflegegrundlagen","Dekubitus Grad 3 und 4","Grad 3: Verlust aller Hautschichten (Fettgewebe sichtbar). Grad 4: Gewebezerstörung bis Muskel, Sehne oder Knochen."],
+["Pflegegrundlagen","Wofür steht die Braden-Skala?","Einschätzung des Dekubitusrisikos (6 Kategorien, u. a. Mobilität, Aktivität, Feuchtigkeit, Ernährung)."],
+["Pflegegrundlagen","Welche DNQP-Expertenstandards kennst du?","Dekubitusprophylaxe, Sturzprophylaxe, Schmerzmanagement, Entlassmanagement, Kontinenzförderung, chronische Wunden, Ernährungsmanagement, Mundgesundheit, Mobilität, Demenz-Beziehungsgestaltung."],
+["Pflegegrundlagen","Wie oft Lagerungswechsel bei Dekubitusgefahr?","Individuell nach Hautzustand und Hilfsmittel – nicht starr nach Schema. Bewährt: 30°-Schräglagerung statt 90°-Seitenlage."],
+["Pflegegrundlagen","Skalen: NRS und VAS","Schmerzeinschätzung: Numerische Rating-Skala (0–10) bzw. Visuelle Analogskala."],
+["Anatomie & Medizin","Normwerte Blutdruck","Optimal unter 120/80 mmHg · Hypertonie ab ≥140/90 mmHg (Praxismessung)."],
+["Anatomie & Medizin","Normaler Ruhepuls beim Erwachsenen","60–100 Schläge/min. Unter 60 = Bradykardie, über 100 = Tachykardie."],
+["Anatomie & Medizin","Normale Atemfrequenz (Erwachsene)","12–20 Atemzüge pro Minute."],
+["Anatomie & Medizin","Körpertemperatur: Einteilung","Normal ca. 36,3–37,4 °C · erhöht 37,5–38,0 °C · Fieber >38,0 °C."],
+["Anatomie & Medizin","Normale Sauerstoffsättigung (SpO₂)","95–100 %."],
+["Anatomie & Medizin","Glasgow Coma Scale","Augenöffnen (1–4) + verbale Antwort (1–5) + motorische Antwort (1–6) = 3–15 Punkte."],
+["Anatomie & Medizin","Normwerte Kalium und Natrium im Serum","Kalium 3,5–5,0 mmol/l · Natrium 135–145 mmol/l."],
+["Anatomie & Medizin","Orientierungsqualitäten","Zeitlich, örtlich, situativ und zur eigenen Person."],
+["Anatomie & Medizin","BMI-Formel und Normalbereich","BMI = Gewicht (kg) / Größe (m)². Normal: 18,5–24,9."],
+["Anatomie & Medizin","Richtwert Flüssigkeitsbedarf","ca. 30–40 ml pro kg Körpergewicht und Tag (ca. 1,5–2,5 l)."],
+["Hygiene","5 Momente der Händedesinfektion (WHO)","1 vor Patientenkontakt · 2 vor aseptischer Tätigkeit · 3 nach Kontakt mit infektiösem Material · 4 nach Patientenkontakt · 5 nach Kontakt mit der Patientenumgebung."],
+["Hygiene","Einwirkzeit hygienische Händedesinfektion","30 Sekunden (laut Herstellerangabe, Hände komplett benetzt)."],
+["Hygiene","Reihenfolge An-/Ablegen Schutzkleidung","Anlegen: Kittel → Mundschutz → Handschuhe. Ablegen: Handschuhe → Kittel → Händedesinfektion → Mundschutz (je nach Hausstandard)."],
+["Hygiene","Was ist eine nosokomiale Infektion?","Infektion, die im Zusammenhang mit einer medizinischen Maßnahme bzw. einem Krankenhaus-/Heimaufenthalt erworben wurde."],
+["Hygiene","Was bedeutet MRSA?","Methicillin-resistenter Staphylococcus aureus – ein multiresistenter Keim; Isolierung bzw. Barrieremaßnahmen nach Hausstandard."],
+["Recht & Organisation","Struktur der generalistischen Ausbildung","3 Jahre, mind. 2100 Std. Theorie und 2500 Std. Praxis (Pflegeberufegesetz, seit 2020). Abschluss: Pflegefachfrau/Pflegefachmann."],
+["Recht & Organisation","Pflegegrade: wie viele und wie ermittelt?","5 Pflegegrade; Begutachtung durch den Medizinischen Dienst in 6 Modulen (Mobilität, kognitive Fähigkeiten, Verhalten, Selbstversorgung, Krankheitsbewältigung, Alltagsgestaltung)."],
+["Recht & Organisation","Schweigepflicht","Pflegende unterliegen der Schweigepflicht (§ 203 StGB); Weitergabe nur mit Einwilligung bzw. gesetzlicher Grundlage."],
+["Recht & Organisation","Was ist eine Patientenverfügung?","Schriftliche Festlegung, welche medizinischen Maßnahmen für den Fall der Einwilligungsunfähigkeit gewünscht oder abgelehnt werden."],
+["Notfall & Medikamente","Reanimation Erwachsene: Eckdaten","Drucktiefe 5–6 cm, Frequenz 100–120/min, Verhältnis 30 Kompressionen : 2 Beatmungen. Notruf 112, AED holen."],
+["Notfall & Medikamente","Die 6-R-Regel","Richtige/r: Patient, Medikament, Dosis, Applikationsart, Zeitpunkt – und richtige Dokumentation."],
+["Notfall & Medikamente","Formel Tropfengeschwindigkeit","Tropfen/min = Volumen (ml) × 20 / Zeit (min) – bei Standard-Infusionsbesteck mit 20 Tropfen = 1 ml."],
+["Notfall & Medikamente","Stabile Seitenlage – wann?","Bei bewusstlosen Personen mit normaler Atmung (Atemwege freihalten, Atmung kontrollieren)."]
+];
+const QUIZ=[
+["Pflegegrundlagen","Wie viele Schritte hat der Pflegeprozess nach Fiechter & Meier?",["4","5","6","7"],2,"Es sind 6 Schritte, von der Informationssammlung bis zur Evaluation."],
+["Pflegegrundlagen","Ein Dekubitus mit nicht wegdrückbarer Rötung bei intakter Haut ist …",["Grad 1","Grad 2","Grad 3","Grad 4"],0,"Grad 1: nicht wegdrückbare Rötung der intakten Haut."],
+["Pflegegrundlagen","Welche Lagerung wird zur Dekubitusprophylaxe bevorzugt?",["90°-Seitenlage","30°-Schräglagerung","Flachlagerung auf dem Rücken","Sitzen im Stuhl ohne Wechsel"],1,"Die 30°-Schräglagerung entlastet den Trochanter major."],
+["Pflegegrundlagen","Wofür wird die Braden-Skala verwendet?",["Schmerzmessung","Sturzrisiko","Dekubitusrisiko","Bewusstseinslage"],2,"Braden = Dekubitusrisiko."],
+["Pflegegrundlagen","Die NRS ist eine Skala zur Erfassung von …",["Schmerz","Delir","Ernährungszustand","Mobilität"],0,"Numerische Rating-Skala von 0 bis 10."],
+["Anatomie & Medizin","Welcher Ruhepuls gilt beim Erwachsenen als normal?",["40–60","60–100","100–120","120–140"],1,"60–100/min."],
+["Anatomie & Medizin","Eine Herzfrequenz von 120/min in Ruhe nennt man …",["Bradykardie","Tachykardie","Arrhythmie","Normokardie"],1,"Über 100/min = Tachykardie."],
+["Anatomie & Medizin","Ab welchem Blutdruck spricht man von Hypertonie?",["≥130/80","≥140/90","≥160/100","≥180/110"],1,"Ab ≥140/90 mmHg."],
+["Anatomie & Medizin","Wie viele Punkte hat die GCS maximal?",["10","12","15","20"],2,"3–15 Punkte; 15 = voll orientiert."],
+["Anatomie & Medizin","Normale SpO₂ beim Lungengesunden:",["80–85 %","85–90 %","90–93 %","95–100 %"],3,"95–100 %."],
+["Anatomie & Medizin","Was ist der BMI bei 80 kg und 1,80 m Körpergröße?",["22,2","24,7","26,1","28,0"],1,"80 / 1,8² = 24,7."],
+["Anatomie & Medizin","Welcher Kaliumwert liegt im Normbereich?",["2,5 mmol/l","3,0 mmol/l","4,2 mmol/l","6,5 mmol/l"],2,"Normal 3,5–5,0 mmol/l."],
+["Hygiene","Wie lange beträgt die Einwirkzeit der hygienischen Händedesinfektion üblicherweise?",["5 Sekunden","15 Sekunden","30 Sekunden","2 Minuten"],2,"30 Sekunden bzw. laut Herstellerangabe."],
+["Hygiene","Wann desinfizierst du die Hände NICHT zwingend?",["Vor einem Verbandswechsel","Nach Kontakt mit Blut","Nach dem Ausziehen der Handschuhe","Beim Betreten des Dienstzimmers ohne Patientenkontakt"],3,"Ohne Patientenkontakt oder Risiko besteht keine der 5 Indikationen."],
+["Hygiene","Nosokomiale Infektionen sind …",["angeborene Infektionen","Infektionen im Zusammenhang mit der Behandlung/Einrichtung","Infektionen nur durch Viren","Allergische Reaktionen"],1,"Behandlungs- bzw. einrichtungsassoziiert."],
+["Hygiene","MRSA ist …",["ein Virus","ein Pilz","ein multiresistentes Bakterium","ein Parasit"],2,"Methicillin-resistenter Staphylococcus aureus."],
+["Recht & Organisation","Wie viele Pflegegrade gibt es?",["3","4","5","6"],2,"Pflegegrad 1 bis 5."],
+["Recht & Organisation","Wie viele Praxisstunden umfasst die generalistische Ausbildung mindestens?",["1500","2100","2500","3000"],2,"2500 Std. Praxis, 2100 Std. Theorie."],
+["Recht & Organisation","Wer begutachtet den Pflegegrad bei gesetzlich Versicherten?",["Hausarzt","Medizinischer Dienst","Gesundheitsamt","Pflegedienstleitung"],1,"Der Medizinische Dienst (MD)."],
+["Recht & Organisation","Pflegekräfte dürfen Patientendaten weitergeben …",["an Bekannte","an alle Kollegen","nur mit Einwilligung bzw. gesetzlicher Grundlage","immer an Angehörige"],2,"Schweigepflicht (§ 203 StGB)."],
+["Notfall & Medikamente","Verhältnis Herzdruckmassage : Beatmung bei Erwachsenen?",["15:2","30:2","5:1","10:1"],1,"30:2."],
+["Notfall & Medikamente","Welche Drucktiefe gilt bei der Reanimation von Erwachsenen?",["2–3 cm","3–4 cm","5–6 cm","8–10 cm"],2,"5–6 cm, Frequenz 100–120/min."],
+["Notfall & Medikamente","500 ml Infusion über 4 Stunden (20 Tr/ml): Tropfen pro Minute?",["21","28","42","60"],2,"500×20/240 = 41,7 ≈ 42 Tr/min."],
+["Notfall & Medikamente","Welches R gehört NICHT zur 6-R-Regel?",["richtiger Patient","richtige Dosis","richtige Dokumentation","richtiges Rezept"],3,"Gemeint ist die richtige Dokumentation."]
+];
+
+/* Niveau der bisherigen Inhalte */
+const CLV=[2,2,1,1,1,2,3,1,2,1,1,1,1,1,2,3,1,1,1,1,1,1,1,2,3,1,1,1,1,2,2,1];
+const QLV=[2,1,1,2,2,1,1,1,2,1,1,3,1,1,1,2,1,3,1,1,1,1,2,2];
+CARDS.forEach((c,i)=>c[3]=CLV[i]);
+QUIZ.forEach((q,i)=>q[5]=QLV[i]);
+
+/* Neue Inhalte: Karten [Thema, Frage, Antwort, Niveau] */
+CARDS.push(
+["Grundpflege & Prophylaxe","Was bedeutet aktivierende Pflege (Ressourcenorientierung)?","Pflegebedürftige tun, was sie noch selbst können; Pflegende unterstützen nur dort, wo Hilfe nötig ist. Das erhält Selbstständigkeit und Selbstwertgefühl.",1],
+["Grundpflege & Prophylaxe","Du bemerkst eine Veränderung (z. B. Fieber, Schmerzen, neue Verwirrtheit). Was tust du?","Sofort die zuständige Pflegefachkraft informieren und die Beobachtung dokumentieren – nicht selbst bewerten oder behandeln.",1],
+["Grundpflege & Prophylaxe","Pneumonieprophylaxe: typische Maßnahmen","Frühmobilisation, Oberkörperhochlagerung, Atemübungen, ausreichend Flüssigkeit, gute Mundpflege.",1],
+["Grundpflege & Prophylaxe","Thromboseprophylaxe: typische Maßnahmen","Frühmobilisation, Bewegungsübungen im Bett, ausreichend trinken; Kompressionsstrümpfe/-verbände nur nach Anordnung.",1],
+["Grundpflege & Prophylaxe","Sturzprophylaxe: typische Maßnahmen","Stolperfallen beseitigen, gutes Licht, rutschfestes Schuhwerk, Hilfsmittel und Klingel in Reichweite, Bett niedrig stellen.",1],
+["Grundpflege & Prophylaxe","Kontrakturprophylaxe","Gelenke regelmäßig durchbewegen, Lagerung in Funktionsstellung, Mobilisation – Kontrakturen sind Gelenkversteifungen durch Bewegungsmangel.",1],
+["Grundpflege & Prophylaxe","Obstipationsprophylaxe","Ballaststoffreiche Kost, ausreichend Flüssigkeit, Bewegung, feste Toilettenzeiten und Ruhe auf der Toilette.",1],
+["Grundpflege & Prophylaxe","Anzeichen einer Dehydratation (Exsikkose)","Trockene Haut und Schleimhäute, stehende Hautfalte, dunkler konzentrierter Urin, Schwindel, Verwirrtheit.",1],
+["Grundpflege & Prophylaxe","Rückenschonendes Arbeiten","Bett auf Arbeitshöhe stellen, nah am Körper arbeiten, Hilfsmittel nutzen, aus den Beinen heben, Drehungen im Rücken vermeiden, Hilfe holen.",1],
+["Grundpflege & Prophylaxe","Intimsphäre und Schamgefühl wahren","Tür schließen, Sichtschutz nutzen, nur die gerade nötige Körperstelle entkleiden, Handlungen ankündigen, Wünsche respektieren.",1],
+["Grundpflege & Prophylaxe","Aspirationsprophylaxe bei Schluckstörung","Aufrechte Sitzposition, kleine Portionen, ruhige Umgebung, Zeit lassen, Mundraum auf Speisereste prüfen; bei Verdacht Fachkraft informieren.",2],
+["Beruf & Rolle","Was ist Validation bei Menschen mit Demenz?","Gefühle und Erleben der Person ernst nehmen und wertschätzen, statt sie zu korrigieren oder zu belehren (nach Naomi Feil).",1],
+["Beruf & Rolle","Wozu dient die Pflegedokumentation?","Nachweis erbrachter Leistungen und Beobachtungen, Grundlage für Übergabe und Qualitätssicherung, wichtig für die Haftung: zeitnah, sachlich, nachvollziehbar, mit Handzeichen.",1],
+["Beruf & Rolle","Was darf eine Pflegehilfskraft typischerweise?","Grundpflege nach Anleitung und Anordnung sowie Beobachten und Melden. Behandlungspflege nur nach Delegation und Einweisung (Details je nach Bundesland und Arbeitgeber).",1],
+["Beruf & Rolle","Freiheitsentziehende Maßnahmen (z. B. Fixierung, Bettgitter)","Gegen den Willen der Person bzw. ohne wirksame Einwilligung ist das eine Freiheitsentziehung. Sie braucht die Einwilligung des Betreuers/Bevollmächtigten und die Genehmigung des Betreuungsgerichts (§ 1831 Abs. 4 BGB), wenn sie regelmäßig oder über längere Zeit erfolgt. Ausnahme: akute, unmittelbare Gefahr (rechtfertigender Notstand).",2],
+["Beruf & Rolle","Was bedeutet Delegation in der Pflege?","Eine Pflegefachkraft oder Ärztin/ein Arzt überträgt eine Aufgabe an eine geeignete Person. Die anordnende Person bleibt für Auswahl, Anleitung und Kontrolle verantwortlich (Anordnungsverantwortung); die ausführende Person trägt die Durchführungsverantwortung.",2],
+["Beruf & Rolle","Die neue Pflegefachassistenz-Ausbildung","Bundeseinheitlich, 18 Monate in Vollzeit (§ 5 PflFAssG), Praxisanteil größer als Schulanteil; grundsätzlich ab 1.1.2027. Mindestens 1050 Std. Unterricht und 1280 Std. praktische Ausbildung (§ 2 PflFAssAPrV vom 2.6.2026).",2],
+["Beruf & Rolle","Vorbehaltsaufgaben nach § 4 PflBG","Nur Pflegefachpersonen (Pflegeprozessverantwortung): 1) Erhebung und Feststellung des individuellen Pflegebedarfs sowie Planung der Pflege, 2) Organisation, Gestaltung und Steuerung des Pflegeprozesses, 3) Analyse, Evaluation, Sicherung und Entwicklung der Pflegequalität.",3],
+["Pflegegrundlagen","Wie misst man Blutdruck richtig?","Nach 3–5 Minuten Ruhe, Manschette passender Größe auf Herzhöhe, nicht sprechen. Nicht am Arm mit Shunt oder nach Brustamputation messen.",2],
+["Pflegegrundlagen","Pulsmessung am Handgelenk","An der A. radialis mit 2–3 Fingern (nie mit dem Daumen); 30 Sekunden ×2, bei Unregelmäßigkeit 60 Sekunden zählen.",2],
+["Pflegegrundlagen","Pulsoximetrie: typische Fehlerquellen","Kalte Finger, schlechte Durchblutung, Bewegung, Nagellack oder künstliche Nägel.",2],
+["Pflegegrundlagen","Hypoglykämie (Unterzuckerung): Zeichen und erste Maßnahme","Schwitzen, Zittern, Heißhunger, Unruhe, Verwirrtheit, bis zur Bewusstlosigkeit (Wert unter ca. 70 mg/dl). Bei wachen Betroffenen schnell wirkende Kohlenhydrate geben (Traubenzucker, Saft) und Fachkraft/Arzt informieren.",2],
+["Pflegegrundlagen","Kompressionsstrümpfe: wann anziehen?","Am besten morgens vor dem Aufstehen, wenn die Beine am wenigsten geschwollen sind; faltenfrei anlegen.",2],
+["Hygiene","Verbandswechsel: Grundprinzipien der Asepsis","Händedesinfektion, sterile Materialien, No-Touch-Technik, Schutzhandschuhe, sachgerechte Entsorgung, Dokumentation.",2],
+["Notfall & Medikamente","Medikamentengabe durch Pflegeassistenz: wer entscheidet?","Ärztliche Anordnung und Delegation durch die Fachkraft; ausführen darf nur, wer eingewiesen und befugt ist (Landesrecht, Arbeitgeber). Im Zweifel die Pflegefachkraft fragen.",2],
+["Pflegegrundlagen","SMART-Pflegeziele","Spezifisch, messbar, attraktiv/akzeptiert, realistisch, terminiert.",3],
+["Pflegegrundlagen","PES-Format einer Pflegediagnose","Problem (Pflegediagnose), Etiology (Ursache/Einflussfaktoren), Symptoms (Kennzeichen).",3],
+["Pflegegrundlagen","Barthel-Index","Erfasst die Selbstständigkeit bei Alltagsaktivitäten (Essen, Waschen, Mobilität, Ausscheidung …), 0–100 Punkte.",3],
+["Pflegegrundlagen","Phasen der Wundheilung","1 Exsudations-/Reinigungsphase · 2 Granulationsphase · 3 Epithelisierungsphase.",3],
+["Pflegegrundlagen","Schmerzerfassung bei Demenz","Selbsteinschätzung (NRS) oft nicht möglich → Fremdeinschätzung, z. B. BESD (Beurteilung von Schmerzen bei Demenz).",3],
+["Recht & Organisation","Qualitätsdimensionen nach Donabedian","Strukturqualität, Prozessqualität, Ergebnisqualität.",3]
+);
+/* Neue Fragen [Thema, Frage, Antworten, richtig, Erklärung, Niveau] */
+QUIZ.push(
+["Grundpflege & Prophylaxe","Eine Bewohnerin hat plötzlich Fieber und ist verwirrt. Was tust du?",["Ein Medikament nach Gefühl geben","Sofort die Pflegefachkraft informieren","Bis zur Übergabe abwarten","Nur die Angehörigen anrufen"],1,"Veränderungen werden sofort an die zuständige Fachkraft gemeldet und dokumentiert.",1],
+["Grundpflege & Prophylaxe","Was gehört zur Pneumonieprophylaxe?",["Oberkörperhochlagerung und Atemübungen","Flüssigkeit stark einschränken","Strikte Bettruhe","Fenster dauerhaft geschlossen halten"],0,"Hochlagerung, Atemübungen, Mobilisation, Trinken und Mundpflege.",1],
+["Grundpflege & Prophylaxe","Welches Beispiel beschreibt aktivierende Pflege?",["Komplett waschen, weil es schneller geht","Die Person wäscht Gesicht und Arme selbst, wir helfen beim Rücken","Hilfsmittel wegnehmen","Essen immer anreichen"],1,"Selbstständigkeit erhalten: nur unterstützen, wo nötig.",1],
+["Grundpflege & Prophylaxe","Was gehört zur Sturzprophylaxe?",["Stolperfallen beseitigen","Licht ausschalten","Bett möglichst hoch stellen","Gehhilfe außer Reichweite stellen"],0,"Stolperfallen beseitigen, gute Beleuchtung, Hilfsmittel in Reichweite.",1],
+["Grundpflege & Prophylaxe","Welches Zeichen spricht für eine Dehydratation?",["Stehende Hautfalte","Feuchte, rosige Schleimhäute","Heller, verdünnter Urin","Vermehrter Speichel"],0,"Stehende Hautfalte, trockene Schleimhäute, dunkler Urin.",1],
+["Grundpflege & Prophylaxe","Wie arbeitest du rückenschonend?",["Bett auf Arbeitshöhe stellen und nah am Körper arbeiten","Mit gebeugtem Rücken heben","Bett möglichst niedrig lassen","Immer allein heben"],0,"Arbeitshöhe, Nähe zum Körper, Hilfsmittel, Hilfe holen.",1],
+["Beruf & Rolle","Wie wird in der Pflege dokumentiert?",["Zeitnah, sachlich, mit Handzeichen","Gesammelt am Monatsende","Mit Bleistift","Mit persönlichen Wertungen"],0,"Zeitnah, nachvollziehbar und sachlich.",1],
+["Beruf & Rolle","Validation bedeutet …",["Gefühle der Person ernst nehmen und wertschätzen","Die Realität ständig korrigieren","Die Person ignorieren","Beruhigungsmittel erhöhen"],0,"Wertschätzende Haltung gegenüber dem Erleben, z. B. bei Demenz.",1],
+["Beruf & Rolle","Freiheitsentziehende Maßnahmen (z. B. Fixierung) sind regulär zulässig mit …",["Anordnung der Pflegedienstleitung","Einwilligung oder richterlicher Genehmigung","Wunsch der Angehörigen","Zustimmung eines Kollegen"],1,"Mit wirksamer Einwilligung der Person – oder, wenn sie nicht einwilligen kann, mit Einwilligung des Betreuers und Genehmigung des Betreuungsgerichts (§ 1831 BGB). Nur bei akuter Gefahr kurzzeitig ohne (Notstand).",2],
+["Beruf & Rolle","Was bedeutet Delegation?",["Die Fachkraft überträgt eine Aufgabe und bleibt für Anordnung und Kontrolle verantwortlich","Jede beliebige Person darf jede Aufgabe übernehmen","Die Aufgabe wird endgültig abgegeben","Es gibt keine Verantwortung mehr"],0,"Anordnungsverantwortung bleibt bei der delegierenden Person.",2],
+["Pflegegrundlagen","Die Blutdruckmanschette sollte …",["auf Herzhöhe liegen","am Arm mit Shunt angelegt werden","fest über dicke Kleidung gezogen werden","während des Sprechens gemessen werden"],0,"Herzhöhe, ruhige Messung, kein Shuntarm.",2],
+["Pflegegrundlagen","Wie wird der Puls am Handgelenk getastet?",["Mit dem Daumen","Mit 2–3 Fingern an der A. radialis","Nur mit dem Pulsoximeter","Am Ohrläppchen"],1,"2–3 Finger, nie der Daumen (eigener Puls).",2],
+["Pflegegrundlagen","Ein wacher Bewohner zeigt Zeichen einer Unterzuckerung. Erste Maßnahme?",["Schnell wirkende Kohlenhydrate geben und Fachkraft informieren","Insulin spritzen","Abwarten","Hinlegen und schlafen lassen"],0,"Traubenzucker oder Saft, danach Fachkraft/Arzt informieren.",2],
+["Pflegegrundlagen","Wann werden Kompressionsstrümpfe am besten angezogen?",["Abends","Morgens vor dem Aufstehen","Nach dem Mittagessen","Nach Anstrengung"],1,"Morgens sind die Beine am wenigsten geschwollen.",2],
+["Pflegegrundlagen","Pulsoximetrie kann gestört werden durch …",["Nagellack und kalte Finger","Eine Armbanduhr am anderen Arm","Hellen Raum nur","Ein Kissen"],0,"Nagellack, kalte/schlecht durchblutete Finger, Bewegung.",2],
+["Recht & Organisation","Welche Aufgabe ist Pflegefachpersonen vorbehalten (§ 4 PflBG)?",["Körperpflege durchführen","Erhebung und Feststellung des individuellen Pflegebedarfs","Essen anreichen","Betten beziehen"],1,"§ 4 PflBG: Pflegebedarfsfeststellung und Planung der Pflege, Prozesssteuerung sowie Qualitätssicherung sind Pflegefachpersonen vorbehalten.",3],
+["Pflegegrundlagen","Wofür steht das „S“ in SMART-Pflegezielen?",["Spezifisch","Schnell","Sicher","Statistisch"],0,"Spezifisch, messbar, attraktiv, realistisch, terminiert.",3],
+["Pflegegrundlagen","Der Barthel-Index erfasst …",["Selbstständigkeit bei Alltagsaktivitäten","Dekubitusrisiko","Schmerzintensität","Bewusstseinslage"],0,"Alltagsfunktionen wie Essen, Waschen, Mobilität; 0–100 Punkte.",3],
+["Pflegegrundlagen","Welche Reihenfolge der Wundheilungsphasen ist richtig?",["Exsudation → Granulation → Epithelisierung","Epithelisierung → Granulation → Exsudation","Granulation → Exsudation → Epithelisierung","Exsudation → Epithelisierung → Granulation"],0,"Reinigung, Granulation, Epithelisierung.",3],
+["Pflegegrundlagen","Die BESD-Skala dient der Schmerzerfassung bei …",["Menschen mit Demenz","Kindern","Bewusstlosen unter Narkose","Sportlern"],0,"Beurteilung von Schmerzen bei Demenz (Fremdeinschätzung).",3],
+["Recht & Organisation","Donabedian unterscheidet Qualität in …",["Struktur, Prozess und Ergebnis","Preis, Menge und Zeit","Plan, Do und Check","Kosten, Nutzen und Risiko"],0,"Struktur-, Prozess- und Ergebnisqualität.",3]
+);
+
+/* ---------- Speicher ---------- */
+const KEY="pflegecoach_v1";
+let S=Object.assign({role:"",tp:0,tt:0},load());
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return d}catch(e){}
+ return{log:[],grades:[],box:{},custom:[],quiz:[],start:"",exam:"",name:""}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const dayN=d=>Math.floor(new Date(d).getTime()/864e5);
+const fmt=d=>d?new Date(d).toLocaleDateString("de-DE"):"";
+const R=()=>ROLES[S.role]||ROLES.fach;
+const lvl=()=>R().lv;
+const tgtP=()=>+S.tp||R().p, tgtT=()=>+S.tt||R().t;
+const allCards=()=>CARDS.filter(c=>(c[3]||1)<=lvl()).concat(S.custom.map(c=>[c[0],c[1],c[2]]));
+const quizPool=()=>QUIZ.filter(q=>(q[5]||1)<=lvl());
+const topicsWith=list=>TOPICS.filter(t=>list.some(x=>x[0]===t));
+const cid=c=>c[1];
+
+/* ---------- Hinweise & Rückfragen (statt alert/confirm) ---------- */
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function ask(m,yes){const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="card"><p>${esc(m)}</p><div class="row"><button class="b g" id="ask-no">Abbrechen</button><button class="b no" id="ask-yes">OK</button></div></div>`;document.body.appendChild(o);o.querySelector("#ask-no").onclick=()=>o.remove();o.querySelector("#ask-yes").onclick=()=>{o.remove();yes()}}
+
+/* ---------- Navigation ---------- */
+const VIEWS={dash:["🏠 Übersicht",vDash],cards:["🗂️ Lernkarten",vCards],quiz:["❓ Quiz",vQuiz],log:["📓 Berichtsheft",vLog],grades:["📊 Noten",vGrades],calc:["🧮 Rechner & Normwerte",vCalc],set:["⚙️ Daten",vSet]};
+const SHORT={dash:"Start",cards:"Karten",quiz:"Quiz",log:"Heft",grades:"Noten",calc:"Rechner",set:"Daten"};
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isApp=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+function installHint(){if(!isIOS()||isApp())return "";
+ return `<div class="card ihint"><b>📲 Als App auf dem iPhone installieren</b><p class="mut">1. Tippe in Safari auf das Teilen-Symbol (ggf. zuerst auf „…“).<br>2. Wähle „Zum Home-Bildschirm“.<br>3. Öffne PflegeCoach über das neue Symbol.</p><p class="mut"><b>Wichtig:</b> Erst installieren, dann Daten eintragen. Die App auf dem Home-Bildschirm hat einen eigenen Speicher und übernimmt Eingaben aus Safari nicht.</p></div>`}
+function go(k){location.hash=k}
+function vRole(){
+ $("#nav").innerHTML="<h1>🩺 PflegeCoach</h1>";
+ $("#main").innerHTML=installHint()+`<h2>Willkommen! Wofür lernst du?</h2><p class="mut">Die Auswahl bestimmt Lerninhalte, Quiz-Niveau und deine Stundenziele. Du kannst sie später unter „Daten“ ändern.</p>
+ <div class="grid">${Object.entries(ROLES).map(([k,r])=>`<div class="card"><b>${r.n}</b><p class="mut">${r.d}</p><button class="b" onclick="setRole('${k}')">Auswählen</button></div>`).join("")}</div>`}
+function setRole(k){S.role=k;S.tp=0;S.tt=0;cs.card=null;save();go("dash");render()}
+function render(){if(!S.role)return vRole();
+ const k=location.hash.slice(1)||"dash";const v=VIEWS[k]||VIEWS.dash;
+ $("#nav").innerHTML="<h1>🩺 PflegeCoach</h1><div class='mut rolle' style='margin:-12px 8px 14px'>"+esc(R().n)+"</div><div class='tabs'>"+Object.entries(VIEWS).map(([id,[n]])=>{const i=n.indexOf(" ");return `<button class="${id===k?'on':''}" onclick="go('${id}')" aria-label="${n.slice(i+1)}"><span class="ic" aria-hidden="true">${n.slice(0,i)}</span> <span class="long">${n.slice(i+1)}</span><span class="short">${SHORT[id]}</span></button>`}).join("")+"</div>";
+ $("#main").innerHTML="";v[1]()}
+window.onhashchange=()=>{render();window.scrollTo(0,0)};
+
+/* ---------- Übersicht ---------- */
+function hours(type){return S.log.filter(e=>e.type===type).reduce((a,e)=>a+ +e.h,0)}
+function dueCards(){const t=dayN(today());return allCards().filter(c=>{const b=S.box[cid(c)];return !b||b.due<=t})}
+function vDash(){
+ const hp=hours("Praxis"),ht=hours("Theorie");
+ const q=S.quiz.slice(-10);const avg=q.length?Math.round(q.reduce((a,x)=>a+x.p,0)/q.length):0;
+ const due=dueCards().length;
+ let exam="";if(S.exam){const d=dayN(S.exam)-dayN(today());exam=d>=0?`Noch <b>${d}</b> Tage bis zur Prüfung (${fmt(S.exam)})`:"Prüfungstermin liegt in der Vergangenheit."}
+ $("#main").innerHTML=`<h2>Hallo${S.name?", "+esc(S.name):""}! 👋</h2>${installHint()}
+ <div class="grid">
+  <div class="card stat"><b>${due}</b><span>Lernkarten heute fällig</span><br><br><button class="b" onclick="go('cards')">Lernen</button></div>
+  <div class="card stat"><b>${avg} %</b><span>Quiz-Schnitt (letzte 10)</span><br><br><button class="b" onclick="go('quiz')">Quiz starten</button></div>
+  <div class="card stat"><b>${gAvg()}</b><span>Notendurchschnitt</span><br><br><button class="b g" onclick="go('grades')">Noten</button></div>
+ </div>
+ <div class="card"><b>Stundennachweis</b>
+  <div class="mut">Praxis: ${hp} / ${tgtP()} Std.</div><div class="bar"><i style="width:${Math.min(100,hp/tgtP()*100)}%"></i></div>
+  <div class="mut" style="margin-top:10px">Theorie: ${ht} / ${tgtT()} Std.</div><div class="bar"><i style="width:${Math.min(100,ht/tgtT()*100)}%"></i></div>
+  <div class="mut" style="margin-top:8px">Stunden werden aus dem Berichtsheft summiert. Die Ziele kannst du unter „Daten“ anpassen.</div></div>
+ <div class="card">${exam||'Trage unter „Daten“ deinen Prüfungstermin ein, um einen Countdown zu sehen.'}</div>
+ <p class="mut">Die App ersetzt keine Unterrichtsmaterialien oder Dienstanweisungen – Werte und Standards immer mit eurem Haus-/Schulstandard abgleichen.</p>`}
+
+/* ---------- Lernkarten ---------- */
+let cs={topic:"",card:null,flip:false};
+function vCards(){
+ const pool=dueCards().filter(c=>!cs.topic||c[0]===cs.topic);
+ if(!cs.card||!pool.includes(cs.card))cs.card=pool[Math.floor(Math.random()*pool.length)]||null;
+ cs.flip=false;
+ const opts=`<option value="">Alle Themen</option>`+topicsWith(allCards()).map(t=>`<option ${t===cs.topic?"selected":""}>${t}</option>`).join("");
+ const c=cs.card;
+ $("#main").innerHTML=`<h2>Lernkarten</h2>
+ <div class="card row noprint"><div><select onchange="cs.topic=this.value;cs.card=null;vCards()">${opts}</select></div><div class="mut" style="align-self:center">Fällig: ${pool.length} (Leitner-System, Wiederholung nach 1/2/4/8/16 Tagen)</div></div>
+ ${c?`<div class="card flash" id="fc" onclick="flip()"><div><span class="tag">${esc(c[0])}</span><p id="ft">${esc(c[1])}</p><span class="mut">Klicken zum Umdrehen</span></div></div>
+ <div id="fb" style="display:none" class="row"><button class="b no" onclick="rate(false)">✗ Nicht gewusst</button><button class="b ok" onclick="rate(true)">✓ Gewusst</button></div>`
+ :`<div class="card">🎉 Alles erledigt – heute sind keine Karten mehr fällig.</div>`}
+ <div class="card noprint"><b>Eigene Karte hinzufügen</b>
+  <label>Thema</label><select id="nt">${TOPICS.map(t=>`<option>${t}</option>`).join("")}</select>
+  <label>Frage</label><input id="nq"><label>Antwort</label><textarea id="na"></textarea><br><br>
+  <button class="b" onclick="addCard()">Speichern</button> <span class="mut">${S.custom.length} eigene Karten</span></div>`}
+function flip(){if(!cs.card)return;cs.flip=!cs.flip;$("#ft").textContent=cs.flip?cs.card[2]:cs.card[1];$("#fb").style.display=cs.flip?"flex":"none"}
+function rate(ok){const k=cid(cs.card);const b=S.box[k]||{n:1,due:0};
+ b.n=ok?Math.min(5,b.n+1):1;b.due=dayN(today())+(ok?[0,1,2,4,8,16][b.n]:0);
+ if(!ok)b.due=dayN(today());S.box[k]=b;save();
+ if(!ok){/* nicht gewusst: heute nochmal, aber andere Karte zuerst */const old=cs.card;cs.card=null;const p=dueCards().filter(c=>c!==old&&(!cs.topic||c[0]===cs.topic));cs.card=p.length?p[Math.floor(Math.random()*p.length)]:old;return vCards()}
+ cs.card=null;vCards()}
+function addCard(){const q=$("#nq").value.trim(),a=$("#na").value.trim();if(!q||!a)return;S.custom.push([$("#nt").value,q,a]);save();vCards()}
+
+/* ---------- Quiz ---------- */
+let qz=null;
+function vQuiz(){
+ if(!qz){
+  $("#main").innerHTML=`<h2>Quiz</h2><div class="card"><label>Thema</label><select id="qt"><option value="">Alle Themen</option>${topicsWith(quizPool()).map(t=>`<option>${t}</option>`).join("")}</select><br><br><button class="b" onclick="startQuiz()">10 Fragen starten</button></div>
+  <div class="card"><b>Letzte Ergebnisse</b><table>${S.quiz.slice(-8).reverse().map(x=>`<tr><td>${fmt(x.d)}</td><td>${esc(x.t||"Alle Themen")}</td><td>${x.s}/${x.n} (${x.p} %)</td></tr>`).join("")||'<tr><td class="mut">Noch kein Quiz gespielt.</td></tr>'}</table></div>`;return}
+ if(qz.i>=qz.q.length){const p=Math.round(qz.s/qz.q.length*100);
+  S.quiz.push({d:today(),t:qz.t,s:qz.s,n:qz.q.length,p});save();
+  $("#main").innerHTML=`<h2>Ergebnis</h2><div class="card stat"><b>${qz.s} / ${qz.q.length}</b><span>${p} % richtig</span><br><br><button class="b" onclick="qz=null;vQuiz()">Zurück</button></div>`;qz=null;return}
+ const q=qz.q[qz.i];qz.done=false;
+ $("#main").innerHTML=`<h2>Frage ${qz.i+1} / ${qz.q.length}</h2><div class="card"><span class="tag">${esc(q[0])}</span><p style="font-size:17px"><b>${esc(q[1])}</b></p>
+ ${q[2].map((o,i)=>`<button class="opt" onclick="ans(${i})">${esc(o)}</button>`).join("")}<div id="ex" class="res" style="display:none"></div><br><button id="nx" class="b" style="display:none" onclick="qz.i++;vQuiz()">Weiter</button></div>`}
+function startQuiz(){const t=$("#qt").value;const p=quizPool().filter(q=>!t||q[0]===t).sort(()=>Math.random()-.5).slice(0,10);
+ if(!p.length)return toast("Für diese Auswahl gibt es noch keine Fragen.");
+ qz={q:p.map(q=>{const idx=q[2].map((_,i)=>i).sort(()=>Math.random()-.5);return[q[0],q[1],idx.map(i=>q[2][i]),idx.indexOf(q[3]),q[4]]}),i:0,s:0,t};vQuiz()}
+function ans(i){if(qz.done)return;qz.done=true;const q=qz.q[qz.i];const bs=document.querySelectorAll(".opt");
+ bs.forEach((b,k)=>{b.disabled=true;if(k===q[3])b.classList.add("ok");else if(k===i)b.classList.add("no")});
+ if(i===q[3])qz.s++;const e=$("#ex");e.style.display="block";e.textContent=(i===q[3]?"✓ Richtig! ":"✗ Leider falsch. ")+q[4];$("#nx").style.display="inline-block";
+ if(qz.i===qz.q.length-1)$("#nx").textContent="Ergebnis anzeigen"}
+
+/* ---------- Berichtsheft ---------- */
+function vLog(){
+ const rows=[...S.log].sort((a,b)=>b.d.localeCompare(a.d));
+ $("#main").innerHTML=`<h2>Berichtsheft</h2>
+ <div class="card noprint"><div class="row"><div><label>Datum</label><input type="date" id="ld" value="${today()}"></div>
+ <div><label>Art</label><select id="lt"><option>Praxis</option><option>Theorie</option></select></div>
+ <div><label>Stunden</label><input type="number" id="lh" value="8" min="0.5" max="14" step="0.5"></div></div>
+ <label>Einsatzort / Fach</label><input id="lo" list="eo" placeholder="z. B. Station 3 Chirurgie – oder Vorschlag wählen"><datalist id="eo">${R().e.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+ <label>Tätigkeiten / Lerninhalte</label><textarea id="ln"></textarea><br><br><button class="b" onclick="addLog()">Eintrag speichern</button></div>
+ <div class="card"><div class="row"><div class="stat"><b>${hours("Praxis")}</b><span>Std. Praxis</span></div><div class="stat"><b>${hours("Theorie")}</b><span>Std. Theorie</span></div>
+ <div class="noprint" style="text-align:right">${logButtons()}</div></div></div>
+ <div class="card"><table class="log"><tr><th>Datum</th><th>Art</th><th>Std.</th><th>Ort / Fach &amp; Inhalt</th><th class="noprint"></th></tr>
+ ${rows.map(e=>`<tr><td>${fmt(e.d)}</td><td>${e.type}</td><td>${e.h}</td><td><b>${esc(e.o)}</b><br>${esc(e.n).replace(/\n/g,"<br>")}</td><td class="noprint"><button class="x" title="Löschen" onclick="delLog('${e.id}')">🗑</button></td></tr>`).join("")||'<tr><td colspan="5" class="mut">Noch keine Einträge.</td></tr>'}</table></div>`}
+function logButtons(){return (navigator.share?`<button class="b g" onclick="shareLog()">📤 Teilen</button> `:"")+(isApp()?"":`<button class="b g" onclick="print()">🖨️ Drucken</button>`)}
+function logText(){return "PflegeCoach – Berichtsheft\nPraxis: "+hours("Praxis")+" Std. · Theorie: "+hours("Theorie")+" Std.\n\n"+[...S.log].sort((a,b)=>a.d.localeCompare(b.d)).map(e=>`${fmt(e.d)} · ${e.type} · ${e.h} Std.\n${e.o}\n${e.n}`).join("\n\n")}
+function shareLog(){navigator.share({title:"Berichtsheft",text:logText()}).catch(()=>{})}
+function addLog(){const h=parseFloat($("#lh").value);if(!$("#ld").value||!(h>0))return;
+ S.log.push({id:Date.now()+"",d:$("#ld").value,type:$("#lt").value,h,o:$("#lo").value,n:$("#ln").value});save();vLog()}
+function delLog(id){ask("Eintrag wirklich löschen?",()=>{S.log=S.log.filter(e=>e.id!==id);save();vLog()})}
+
+/* ---------- Noten ---------- */
+function gAvg(){let w=0,s=0;S.grades.forEach(g=>{w+=+g.w;s+=g.g*g.w});return w?(s/w).toFixed(2).replace(".",","):"–"}
+function vGrades(){
+ $("#main").innerHTML=`<h2>Noten</h2><div class="card noprint"><div class="row"><div><label>Fach</label><input id="gf"></div>
+ <div><label>Art</label><select id="ga"><option>Klausur</option><option>Praxisbeurteilung</option><option>Referat</option><option>Sonstiges</option></select></div>
+ <div><label>Note (1–6)</label><input type="number" id="gg" min="1" max="6" step="0.1"></div><div><label>Gewichtung</label><input type="number" id="gw" value="1" min="0.5" step="0.5"></div></div><br><button class="b" onclick="addGrade()">Hinzufügen</button></div>
+ <div class="card"><b>Durchschnitt (gewichtet): ${gAvg()}</b><table><tr><th>Fach</th><th>Art</th><th>Note</th><th>Gewicht</th><th></th></tr>
+ ${S.grades.map((g,i)=>`<tr><td>${esc(g.f)}</td><td>${esc(g.a)}</td><td>${String(g.g).replace(".",",")}</td><td>${g.w}</td><td><button class="x" onclick="S.grades.splice(${i},1);save();vGrades()">🗑</button></td></tr>`).join("")||'<tr><td class="mut" colspan="5">Noch keine Noten.</td></tr>'}</table></div>`}
+function addGrade(){const g=parseFloat($("#gg").value),w=parseFloat($("#gw").value);if(!$("#gf").value||!(g>=1&&g<=6)||!(w>0))return;
+ S.grades.push({f:$("#gf").value,a:$("#ga").value,g,w});save();vGrades()}
+
+/* ---------- Rechner ---------- */
+function vCalc(){
+ $("#main").innerHTML=`<h2>Rechner & Normwerte</h2><div class="grid">
+ <div class="card"><b>BMI</b><label>Gewicht (kg)</label><input type="number" id="b1" oninput="cBmi()"><label>Größe (cm)</label><input type="number" id="b2" oninput="cBmi()"><div class="res" id="bo">–</div></div>
+ ${lvl()<2?`<div class="card"><b>Hinweis</b><p class="mut">Tropfenrate und Dosisberechnung gehören bei der Pflegehilfe nicht zu den eigenen Aufgaben – sie werden von der Pflegefachkraft angeordnet und kontrolliert.</p></div>`:`<div class="card"><b>Tropfenrate</b><label>Volumen (ml)</label><input type="number" id="t1" oninput="cTr()"><label>Dauer (Stunden)</label><input type="number" id="t2" step="0.25" oninput="cTr()"><label>Tropfen pro ml</label><select id="t3" onchange="cTr()"><option>20</option><option>15</option><option>60</option></select><div class="res" id="to">–</div></div>
+ <div class="card"><b>Dosisberechnung</b><label>Verordnete Dosis (mg)</label><input type="number" id="d1" oninput="cDo()"><label>Wirkstoff pro Einheit (mg)</label><input type="number" id="d2" oninput="cDo()"><label>Volumen der Einheit (ml)</label><input type="number" id="d3" value="1" oninput="cDo()"><div class="res" id="do">–</div><p class="mut">Nur zum Üben – Berechnung immer nach Anordnung und mit Gegenkontrolle.</p></div>`}
+ </div>
+ <div class="card"><b>Normwerte Erwachsene (Richtwerte)</b><table>
+ <tr><th>Parameter</th><th>Normbereich</th></tr>
+ <tr><td>Puls</td><td>60–100 / min</td></tr><tr><td>Blutdruck</td><td>&lt;120/80 optimal · ≥140/90 Hypertonie (mmHg)</td></tr>
+ <tr><td>Atemfrequenz</td><td>12–20 / min</td></tr><tr><td>Temperatur</td><td>36,3–37,4 °C · Fieber &gt;38,0 °C</td></tr>
+ <tr><td>SpO₂</td><td>95–100 %</td></tr><tr><td>Blutzucker nüchtern</td><td>70–99 mg/dl</td></tr>
+ <tr><td>Kalium / Natrium</td><td>3,5–5,0 / 135–145 mmol/l</td></tr><tr><td>Hämoglobin</td><td>Frauen 12–16 · Männer 14–18 g/dl</td></tr>
+ <tr><td>Urinmenge</td><td>ca. 1,0–1,5 l / Tag (&lt;0,5 l = Oligurie)</td></tr></table>
+ <p class="mut">Laborwerte variieren je nach Labor. Immer die Referenzwerte des jeweiligen Hauses beachten.</p></div>`}
+function cBmi(){const w=+$("#b1").value,h=+$("#b2").value/100;if(!w||!h)return $("#bo").textContent="–";const b=w/h/h;
+ const k=b<18.5?"Untergewicht":b<25?"Normalgewicht":b<30?"Übergewicht":"Adipositas";$("#bo").textContent=b.toFixed(1).replace(".",",")+" – "+k}
+function cTr(){const v=+$("#t1").value,h=+$("#t2").value,f=+$("#t3").value;if(!v||!h)return $("#to").textContent="–";
+ const r=v*f/(h*60);$("#to").textContent=Math.round(r)+" Tropfen/min (≈ 1 Tropfen alle "+(60/r).toFixed(1).replace(".",",")+" s)"}
+function cDo(){const a=+$("#d1").value,b=+$("#d2").value,c=+$("#d3").value;if(!a||!b||!c)return $("#do").textContent="–";
+ $("#do").textContent=(a/b*c).toFixed(2).replace(".",",")+" ml aufziehen/geben"}
+
+/* ---------- Daten ---------- */
+function vSet(){
+ $("#main").innerHTML=`<h2>Daten & Einstellungen</h2>
+ <div class="card"><label>Dein Name</label><input id="sn" value="${esc(S.name||"")}">
+ <label>Ausbildung / Abschluss</label><select id="sr" onchange="roleChanged()">${Object.entries(ROLES).map(([k,r])=>`<option value="${k}" ${k===S.role?"selected":""}>${esc(r.n)}</option>`).join("")}</select>
+ <p class="mut" id="rd">${esc(R().d)}</p>
+ <div class="row"><div><label>Ziel Praxisstunden</label><input type="number" id="stp" min="1" value="${tgtP()}"></div><div><label>Ziel Theoriestunden</label><input type="number" id="stt" min="1" value="${tgtT()}"></div></div>
+ <label>Beginn der Ausbildung</label><input type="date" id="ss" value="${S.start||""}">
+ <label>Prüfungstermin</label><input type="date" id="se" value="${S.exam||""}"><br><br><button class="b" onclick="saveSet()">Speichern</button></div>
+ <div class="card"><b>Über PflegeCoach</b><p class="mut">Version 1.1 (Web-App) · Inhalte mit Stand 13.10.2026. Rechtliche Angaben stützen sich auf das Pflegeberufegesetz, das Pflegefachassistenzgesetz mit Verordnung (PflFAssAPrV vom 2.6.2026) und das BGB. Die Inhalte wurden nach bestem Wissen erstellt, sind aber nicht von einer Fachstelle geprüft und ersetzen weder Unterricht noch Dienstanweisungen oder Haus- und Schulstandards. Fehler gefunden? Melde dich über das Impressum auf danielley166-boop.github.io/pflegecoach.</p></div>
+ <div class="card"><b>Sicherung</b><p class="mut">Alle Daten liegen nur lokal auf diesem Gerät. Wird die App gelöscht oder werden die Browserdaten entfernt, sind sie weg. Exportiere deshalb regelmäßig eine Sicherung (auf dem iPhone z. B. „In Dateien sichern“).</p>
+ <button class="b" onclick="exp()">⬇️ Sicherung exportieren</button>
+ <label style="margin-top:14px">Sicherung importieren</label><input type="file" accept=".json,application/json" onchange="imp(this.files[0])">
+ <br><br><button class="b no" onclick="ask('Wirklich ALLE Daten löschen?',()=>{localStorage.removeItem(KEY);S=load();render()})">Alle Daten löschen</button></div>`}
+function roleChanged(){const r=ROLES[$("#sr").value];$("#rd").textContent=r.d;$("#stp").value=r.p;$("#stt").value=r.t}
+function saveSet(){S.name=$("#sn").value;S.start=$("#ss").value;S.exam=$("#se").value;
+ S.role=$("#sr").value;const r=ROLES[S.role],p=+$("#stp").value,t=+$("#stt").value;
+ S.tp=p>0&&p!==r.p?p:0;S.tt=t>0&&t!==r.t?t:0;cs.card=null;save();go("dash");render()}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+function exp(){const name="pflegecoach-sicherung-"+today()+".json",blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),file=new File([blob],name,{type:"application/json"});
+ if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(e=>{if(e.name!=="AbortError")download(blob,name)});return}
+ download(blob,name)}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.log||!d.grades)throw 0;S=Object.assign(load(),d);save();render();toast("Sicherung geladen.")}catch(e){toast("Datei ist keine gültige Sicherung.")}};r.readAsText(f)}
+
+render();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
